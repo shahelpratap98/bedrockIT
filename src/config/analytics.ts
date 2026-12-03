@@ -20,13 +20,26 @@ declare global {
 }
 
 /**
+ * An ID for one enquiry. The form sends it to /api/contact, which reports the
+ * same Lead to Meta's Conversions API; Meta sees both copies and counts one.
+ */
+export function newEventId(): string {
+  try {
+    return crypto.randomUUID()
+  } catch {
+    return `${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 12)}`
+  }
+}
+
+/**
  * Report a completed enquiry to both ad platforms. Fire at the moment the
  * action completes — never on page load, which would count every visitor
  * as a conversion.
  */
-export function trackEnquiryConversion() {
+export function trackEnquiryConversion(eventId?: string) {
   window.gtag?.('event', 'conversion', { send_to: CONVERSIONS.enquiry, value: 1, currency: 'NZD' })
-  window.fbq?.('track', 'Lead')
+  if (eventId) window.fbq?.('track', 'Lead', {}, { eventID: eventId })
+  else window.fbq?.('track', 'Lead')
 }
 
 /**

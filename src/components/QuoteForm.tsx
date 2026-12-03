@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState, type FormEvent } from 'react'
 import { ArrowRight } from 'lucide-react'
 import { CONTACT } from '../config/contact'
-import { trackEnquiryConversion } from '../config/analytics'
+import { newEventId, trackEnquiryConversion } from '../config/analytics'
 import { getAttribution } from '../config/attribution'
 import { SERVICES as SERVICE_PAGES } from '../data/services'
 
@@ -77,16 +77,17 @@ export default function QuoteForm({
     )
 
     setStatus('sending')
+    const eventId = newEventId()
 
     try {
       const res = await fetch('/api/contact', {
         method: 'POST',
         headers: { 'content-type': 'application/json' },
-        body: JSON.stringify({ ...fields, ...getAttribution() }),
+        body: JSON.stringify({ ...fields, ...getAttribution(), event_id: eventId }),
       })
 
       if (res.ok) {
-        trackEnquiryConversion()
+        trackEnquiryConversion(eventId)
         setUsedMailClient(false)
         setStatus('sent')
         return

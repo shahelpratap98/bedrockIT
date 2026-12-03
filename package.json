@@ -8,7 +8,8 @@
     "build": "tsc && node scripts/build-site.mjs",
     "build:pages": "tsc && node scripts/build-site.mjs --base=/bedrockIT/",
     "preview": "vite preview",
-    "test:crm": "node supabase/tests/crm.test.mjs"
+    "test:crm": "node supabase/tests/crm.test.mjs",
+    "test:capi": "node --test tests/meta-capi.test.mjs"
   },
   "dependencies": {
     "@supabase/supabase-js": "^2.117.3",

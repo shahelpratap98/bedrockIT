@@ -2,7 +2,7 @@ import Navbar from '../components/Navbar'
 import PageHeader from '../components/PageHeader'
 import { CONTACT, EMAIL_HREF } from '../config/contact'
 
-const LAST_UPDATED = '11 October 2026'
+const LAST_UPDATED = '3 December 2026'
 
 interface Section {
   title: string
@@ -36,7 +36,8 @@ const SECTIONS: Section[] = [
     title: 'Advertising and analytics',
     paragraphs: [
       `We use Google’s tag (gtag.js) to measure how the site is used and whether our advertising leads to enquiries. It records page views, fires an event when the contact form is submitted successfully, and notes when you tap a WhatsApp, phone, email or Messenger link (which method, not what you send). We do not pass the details you type into the form to Google.`,
-      `We also use Meta's pixel (Facebook and Instagram), which records page views and sets cookies to measure how our advertising performs and to build advertising audiences. When the contact form is submitted successfully it reports that an enquiry happened, without the details you typed, and when you tap a WhatsApp, phone, email or Messenger link it reports which method you chose.`,
+      `We also use Meta's pixel (Facebook and Instagram), which records page views and sets cookies to measure how our advertising performs and to build advertising audiences. When you tap a WhatsApp, phone, email or Messenger link it reports which method you chose.`,
+      `When the contact form is submitted successfully, both the pixel and our server (through Meta's Conversions API) report that an enquiry happened, so we can see which ads bring in enquiries even when a browser blocks the pixel. To match the enquiry to an ad, our server also sends Meta a hashed (one-way scrambled) copy of your email address and phone number, plus your IP address, browser type, country and Meta's own cookie identifiers. Meta compares the hashes with its own records and does not receive your email address or phone number in readable form. Your message, name and company are never sent to Meta.`,
       `You can limit this measurement through your browser’s cookie controls, Google’s Ads Settings (adssettings.google.com), and Meta’s Ad Preferences.`,
     ],
   },
@@ -51,7 +52,7 @@ const SECTIONS: Section[] = [
       'Microsoft 365 — our email, where enquiries arrive.',
       'Supabase — hosts our customer records system, in Sydney, Australia.',
       'Google — advertising measurement, as described above.',
-      'Meta — advertising measurement, as described above.',
+      'Meta — advertising measurement, including the hashed enquiry details described above.',
     ],
   },
   {

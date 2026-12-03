@@ -1,6 +1,6 @@
 /**
- * Contact form endpoint — a Vercel Edge Function, so there is no npm
- * dependency and nothing to keep patched.
+ * Contact form endpoint — a Vercel Edge Function. Its only npm import is
+ * @vercel/functions (waitUntil), which the CRM notify route already uses.
  *
  * Environment variables (set in Vercel → Settings → Environment Variables):
  *   RESEND_API_KEY   required. Without it the endpoint reports 501 and the
@@ -8,10 +8,14 @@
  *   CONTACT_TO       optional. Where enquiries go. Defaults to the address below.
  *   CONTACT_FROM     optional. Must be on a domain verified in Resend. The
  *                    default sends from the verified bedrock-it.co.nz domain.
+ *   META_CAPI_TOKEN, META_TEST_EVENT_CODE — see _lib/meta-capi.ts.
  *
  * Neither optional variable is set in Vercel, so the defaults below are what
  * production actually uses. Change them here, not in the dashboard.
  */
+import { waitUntil } from '@vercel/functions'
+import { sendLeadEvent, validEventId } from './_lib/meta-capi.js'
+
 export const config = { runtime: 'edge' }
 
 declare const process: { env: Record<string, string | undefined> }
@@ -63,6 +67,8 @@ interface Payload {
   referrer?: string
   gclid?: string
   fbclid?: string
+  /** Shared with the browser pixel's Lead event so Meta counts the pair once. */
+  event_id?: string
 }
 
 function json(body: unknown, status: number) {
@@ -93,6 +99,8 @@ export default async function handler(req: Request): Promise<Response> {
         configured: Boolean(process.env.RESEND_API_KEY),
         customFrom: Boolean(process.env.CONTACT_FROM),
         customTo: Boolean(process.env.CONTACT_TO),
+        metaCapi: Boolean(process.env.META_CAPI_TOKEN),
+        metaTestMode: Boolean(process.env.META_TEST_EVENT_CODE),
       },
       200,
     )
@@ -180,6 +188,18 @@ export default async function handler(req: Request): Promise<Response> {
     console.error('Resend rejected the send:', res.status, detail)
     return json({ error: 'send_failed' }, 502)
   }
+
+  // Only a delivered enquiry counts as a Lead. Sent after the response, so a
+  // slow or failing Meta API never delays or breaks the form.
+  waitUntil(
+    sendLeadEvent({
+      request: req,
+      eventId: validEventId(payload.event_id),
+      email,
+      phone,
+      fbclid: source.fbclid ?? '',
+    }),
+  )
 
   return json({ ok: true }, 200)
 }
